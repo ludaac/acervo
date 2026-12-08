@@ -79,22 +79,21 @@ END$$
 CREATE DEFINER=`codemexi`@`localhost` PROCEDURE `filterBooks`(IN `keys` TEXT, IN _page INT)
 BEGIN
 SET @keys = CONCAT('%', `keys` ,'%');
-SET @strStmt = CONCAT('SELECT * FROM books WHERE
-MATCH(title) AGAINST ("', @keys, '") OR MATCH(author) AGAINST ("',
-@keys, '") LIMIT ', (_page -1) * 10, ', 10');
+SET @offset = (_page -1) * 10;
+SET @strStmt = 'SELECT * FROM books WHERE
+MATCH(title) AGAINST (?) OR MATCH(author) AGAINST (?) LIMIT ?, 10';
 PREPARE stmt FROM @strStmt;
-EXECUTE stmt;
+EXECUTE stmt USING @keys, @keys, @offset;
 DEALLOCATE PREPARE stmt;
 END$$
 
 CREATE DEFINER=`codemexi`@`localhost` PROCEDURE `filterBooksCount`(IN `keys` TEXT)
 BEGIN
 SET @keys = CONCAT('%', `keys` ,'%');
-SET @strStmt = CONCAT('SELECT COUNT(*) AS count FROM books WHERE
-MATCH(title) AGAINST ("', @keys, '") OR MATCH(author) AGAINST ("',
-@keys, '")');
+SET @strStmt = 'SELECT COUNT(*) AS count FROM books WHERE
+MATCH(title) AGAINST (?) OR MATCH(author) AGAINST (?)';
 PREPARE stmt FROM @strStmt;
-EXECUTE stmt;
+EXECUTE stmt USING @keys, @keys;
 DEALLOCATE PREPARE stmt;
 END$$
 
